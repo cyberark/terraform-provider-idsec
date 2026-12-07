@@ -1,18 +1,19 @@
 ---
 page_title: "Configure Connect Cloud Environment (CCE) Modules"
 description: |-
-  A step-by-step guide that covers onboarding and managing AWS and Azure cloud accounts using the CCE Terraform modules.
+  A step-by-step guide that covers onboarding and managing AWS, Azure, and GCP cloud accounts using the CCE Terraform modules.
 ---
 
 # Configure Connect Cloud Environment (CCE) Modules
 
-This step-by-step guide instructs you how to automate the onboarding and management of AWS and Azure cloud accounts using the Identity Security Terraform Provider's CCE modules. These modules streamline the process of connecting your cloud infrastructure to the Identity Security platform.
+This step-by-step guide instructs you how to automate the onboarding and management of AWS, Azure, and GCP cloud accounts using the Identity Security Terraform Provider's CCE modules. These modules streamline the process of connecting your cloud infrastructure to the Identity Security platform.
 
 ## Overview
 
 CCE modules automate the onboarding of cloud resources including:
 - **AWS**: Organizations, accounts, and organizational units
 - **Azure**: Entra, management groups, subscriptions, and shared resources
+- **GCP**: Projects, organizations, and shared resources
 
 The modules handle the creation of service principals, federated identity credentials, custom roles, and permissions required for CCE integration.
 
@@ -35,7 +36,8 @@ Before using the CCE Terraform modules, ensure you have:
    - **For AWS**: AWS CLI installed and IAM permissions to:
      - Create and manage IAM roles and policies (`iam:CreateRole`, `iam:PutRolePolicy`, `iam:AttachRolePolicy`)
      - For organization modules: AWS organization read/write permissions (`organizations:DescribeOrganization`, `organizations:ListAccounts`)
-   - For Azure, Azure CLI installed and appropriate RBAC permissions
+   - **For Azure**: Azure CLI installed and appropriate RBAC permissions
+   - **For GCP**: Google Cloud SDK installed, Application Default Credentials configured (`gcloud auth application-default login`), and permissions to create IAM roles, service accounts, and Workload Identity Federation pools in the target project (and org-level IAM permissions for the organization module)
 3. **Identity credentials** - A service user (login name and password) for the Identity Security provider. See [Creating an Identity Security service user](#creating-an-identity-security-service-user) below.
 4. **Identity tenant configured** - Your tenant must be set up for CCE onboarding
 
@@ -161,6 +163,40 @@ This should display your current subscription details including subscription ID,
 - [Azure CLI Login Documentation](https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli)
 - [Azure CLI Get Started Guide](https://learn.microsoft.com/en-us/cli/azure/get-started-with-azure-cli)
 
+### For GCP Modules
+
+Authenticate using Application Default Credentials (ADC):
+
+**Login with ADC (Recommended):**
+
+```bash
+gcloud auth application-default login
+```
+
+This opens a browser window for interactive authentication. After login, set the quota project:
+
+```bash
+gcloud auth application-default set-quota-project YOUR_PROJECT_ID
+```
+
+**Verify Authentication:**
+
+```bash
+gcloud auth application-default print-access-token
+```
+
+This should return a valid access token.
+
+**For non-interactive environments** (service accounts):
+
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account-key.json"
+```
+
+**Additional Resources:**
+- [Application Default Credentials Documentation](https://cloud.google.com/docs/authentication/application-default-credentials)
+- [Google Cloud SDK Installation Guide](https://cloud.google.com/sdk/docs/install)
+
 ---
 
 ## Step 2: Configure Terraform Providers
@@ -178,7 +214,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.15"
+      version = ">= 0.16"
     }
     
     # For AWS modules - include this block
@@ -196,6 +232,12 @@ terraform {
     azuread = {
       source  = "hashicorp/azuread"
       version = ">= 2.0"
+    }
+
+    # For GCP modules - include this block
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 5.0"
     }
   }
 }
@@ -243,6 +285,16 @@ provider "azurerm" {
 
 **Authentication:** The Azure providers use your Azure CLI authentication from Step 1.
 
+### Configure the Google Provider (for GCP modules)
+
+```hcl
+provider "google" {
+  project = var.project_id  # The GCP project where resources will be created
+}
+```
+
+**Authentication:** The Google provider uses your Application Default Credentials (ADC) from Step 1. No credentials block is required when using ADC.
+
 ---
 
 ## Step 3: Choose Your CCE Module
@@ -265,6 +317,14 @@ Select the appropriate module based on what you want to onboard:
 | **terraform-azure-cce-management-group** | Onboard an Azure management group | [Module Docs](https://registry.terraform.io/modules/cyberark/cce-management-group/azure) |
 | **terraform-azure-cce-subscription** | Onboard an Azure subscription | [Module Docs](https://registry.terraform.io/modules/cyberark/cce-subscription/azure) |
 | **terraform-azure-cce-commons** | Create shared Azure SCA resources | [Module Docs](https://registry.terraform.io/modules/cyberark/cce-commons/azure) |
+
+### GCP Modules
+
+| Module | Use Case | Documentation |
+|--------|----------|---------------|
+| **terraform-gcp-cce-project** | Onboard a single GCP project | [Module Docs](https://registry.terraform.io/modules/cyberark/cce-project/gcp) |
+| **terraform-gcp-cce-organization** | Onboard an entire GCP organization (SIA, Cloud Discovery, SCA, Secrets Hub) | [Module Docs](https://registry.terraform.io/modules/cyberark/cce-organization/gcp) |
+| **terraform-gcp-cce-commons** | Create shared GCP SCA resources | [Module Docs](https://registry.terraform.io/modules/cyberark/cce-commons/gcp) |
 
 ---
 
@@ -321,7 +381,7 @@ module "cce_aws_organization" {
 
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-organization/aws/latest)
-- [Examples](https://github.com/cyberark/terraform-aws-cce-organization/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-aws-cce-organization/tree/master/examples)
 
 ### AWS Organization Add Account Example
 
@@ -353,7 +413,7 @@ module "cce_add_account" {
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-organization-add-account/aws/latest)
 - [GitHub Repository](https://github.com/cyberark/terraform-aws-cce-organization-add-account)
-- [Examples](https://github.com/cyberark/terraform-aws-cce-organization-add-account/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-aws-cce-organization-add-account/tree/master/examples)
 
 ### AWS Account Example
 
@@ -393,7 +453,7 @@ module "cce_aws_account" {
 
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-account/aws/latest)
-- [Examples](https://github.com/cyberark/terraform-aws-cce-account/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-aws-cce-account/tree/master/examples)
 
 ### Azure Entra Example
 
@@ -421,7 +481,7 @@ module "cce_azure_entra" {
 
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-entra/azure/latest)
-- [Examples](https://github.com/cyberark/terraform-azure-cce-entra/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-azure-cce-entra/tree/master/examples)
 
 ### Azure Management Group Example
 
@@ -444,7 +504,7 @@ module "cce_azure_management_group" {
 
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-management-group/azure/latest)
-- [Examples](https://github.com/cyberark/terraform-azure-cce-management-group/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-azure-cce-management-group/tree/master/examples)
 
 ### Azure Subscription Example
 
@@ -476,7 +536,7 @@ module "cce_azure_subscription" {
 
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-subscription/azure/latest)
-- [Examples](https://github.com/cyberark/terraform-azure-cce-subscription/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-azure-cce-subscription/tree/master/examples)
 
 ### Azure Commons (Shared Resources) Example
 
@@ -514,7 +574,146 @@ module "cce_azure_shared" {
 
 **Resources:**
 - [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-commons/azure/latest)
-- [Examples](https://github.com/cyberark/terraform-azure-cce-commons/tree/main/examples)
+- [Examples](https://github.com/cyberark/terraform-azure-cce-commons/tree/master/examples)
+
+### GCP Project Example
+
+Onboard a single GCP project with SIA (Secure Infrastructure Access) enabled:
+
+```hcl
+module "cce_gcp_project" {
+  source  = "cyberark/cce-project/gcp"
+
+  project_id = "<your-project-id>"
+
+  # Enable Secure Infrastructure Access
+  sia = { enable = true }
+}
+```
+
+**Required Variables:**
+- `project_id` - The ID of the GCP project to onboard (found in the GCP Console, for example `my-project-123456`). The SIA resources are created in this project, and it is the project registered with CCE
+
+**Optional Service Integrations:**
+- `sia` - Secure Infrastructure Access configuration (set `enable = true` to activate)
+
+**Outputs:**
+```hcl
+output "onboarding_id" {
+  description = "CCE onboarding ID for this GCP project"
+  value       = module.cce_gcp_project.onboarding_id
+}
+```
+
+**Note:** The module creates a custom IAM role (`compute.instances.get` and `compute.instances.list`), a service account, and a Workload Identity Federation (WIF) pool and provider in the project. Authentication uses short-lived WIF tokens, so no service account keys are created. The identity parameters are fetched automatically from your tenant. If no service is enabled, the module creates no resources and does not register the project with CCE.
+
+**Resources:**
+- [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-project/gcp/latest)
+- [Examples](https://github.com/cyberark/terraform-gcp-cce-project/tree/master/examples)
+
+### GCP Organization Example
+
+Onboard an entire GCP organization with SIA, Cloud Discovery, and Secrets Hub:
+
+```hcl
+module "cce_gcp_organization" {
+  source  = "cyberark/cce-organization/gcp"
+
+  # GCP project where the WIF pools and service accounts are created (the "hub" project)
+  project_id = "<your-hub-project-id>"
+
+  # Numeric GCP organization ID (find it with `gcloud organizations list`)
+  organization_id = "<your-org-id>"
+
+  # Enable Secure Infrastructure Access at organization scope
+  sia = { enable = true }
+
+  # Enable Cloud Discovery at organization scope
+  cds = { enable = true }
+
+  # Enable Secrets Hub at organization scope
+  secrets_hub = { enable = true }
+}
+```
+
+**Required Variables:**
+- `project_id` - The GCP **hub project** ID where the service accounts and Workload Identity Federation resources (pool, provider) are created
+- `organization_id` - Your numeric GCP organization ID
+
+**Important Note:** Unlike the AWS and Azure modules, the GCP organization module requires a dedicated **hub project** (`project_id`) to host the WIF infrastructure, in addition to the organization ID. The custom IAM roles and their bindings are created at the organization level, while the service accounts and WIF pools live in the hub project.
+
+**Optional Service Integrations:**
+- `sia` - Secure Infrastructure Access configuration (set `enable = true` to activate organization-wide access to compute instances)
+- `cds` - Cloud Discovery configuration (set `enable = true` to grant read access to IAM bindings, roles, and the resource tree across the organization)
+- `sca` - Secure Cloud Access configuration (set `enable = true` and pass `shared_resources` from the GCP Commons module, see [GCP Secure Cloud Access Example](#gcp-secure-cloud-access-example))
+- `secrets_hub` - Secrets Hub configuration (set `enable = true` to sync secrets to GCP Secret Manager across the organization)
+
+**Outputs:**
+```hcl
+output "organization_onboarding_id" {
+  description = "CCE onboarding ID for this GCP organization"
+  value       = module.cce_gcp_organization.organization_onboarding_id
+}
+```
+
+**Note:** When at least one service is enabled, the module also creates the CCE scanning resources (service account, custom role, and WIF pool) and registers the organization with your tenant. If no service is enabled, the module creates no GCP resources and does not register the organization. Each service gets its own custom IAM role, service account, and WIF pool, so you can enable or remove services independently by changing `enable` and running `terraform apply`. Resource names include a random suffix generated per deployment.
+
+**Resources:**
+- [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-organization/gcp/latest)
+- [Examples](https://github.com/cyberark/terraform-gcp-cce-organization/tree/master/examples)
+
+### GCP Secure Cloud Access Example
+
+Secure Cloud Access (SCA) for GCP uses shared resources (custom role, service account, and WIF pool) that the **GCP Commons** module creates once in the hub project. The organization module consumes the Commons output through `shared_resources`, binds the SCA role at the organization level, and registers SCA with CCE:
+
+```hcl
+module "cce_gcp_shared" {
+  source  = "cyberark/cce-commons/gcp"
+
+  project_id      = "<your-hub-project-id>"
+  organization_id = "<your-org-id>"
+
+  sca = { enable = true }
+}
+
+module "cce_gcp_organization" {
+  source  = "cyberark/cce-organization/gcp"
+
+  project_id      = "<your-hub-project-id>"
+  organization_id = "<your-org-id>"
+
+  sca = {
+    enable           = true
+    shared_resources = module.cce_gcp_shared.sca
+  }
+}
+```
+
+**Required Variables (GCP Commons):**
+- `project_id` - The GCP hub project ID where the service account and WIF pool are created
+- `organization_id` - Your numeric GCP organization ID. The custom role is created at the organization level
+
+**Optional Service Integrations (GCP Commons):**
+- `sca` - Secure Cloud Access shared resources (set `enable = true` to create them)
+- `adopt_existing` - Adopt SCA shared resources that already exist (for example from the Standard UI onboarding) instead of creating new ones. Copy the `imports.tf` file from the module's `examples/import` directory next to the module call, run `terraform apply` once, then delete `imports.tf` and keep `adopt_existing` in place
+
+**SCA Configuration (GCP Organization):**
+- `sca.enable` - Enable Secure Cloud Access
+- `sca.shared_resources` - The `sca` output of the GCP Commons module. Required when `enable = true`. Pass it as is
+
+**Outputs:**
+```hcl
+output "sca_shared_resources" {
+  description = "SCA shared resources (null when SCA is disabled)"
+  value       = module.cce_gcp_shared.sca
+}
+```
+
+**Note:** The SCA custom role includes `resourcemanager.organizations.setIamPolicy`, `resourcemanager.folders.setIamPolicy`, and `resourcemanager.projects.setIamPolicy` so SCA can grant and revoke just-in-time access. Once the organization module binds the role, this is effectively organization-wide IAM admin. Only a single isolated SCA identity can use the service account. The GCP Commons module does not bind the role at any scope. The organization module does. The Service Usage API must be enabled in the hub project (`gcloud services enable serviceusage.googleapis.com --project <hub-project-id>`).
+
+**Resources:**
+- [Module Documentation](https://registry.terraform.io/modules/cyberark/cce-commons/gcp/latest)
+- [Examples](https://github.com/cyberark/terraform-gcp-cce-commons/tree/master/examples)
 
 ---
 
@@ -593,13 +792,24 @@ sca = {
 }
 ```
 
-### Secrets Hub (AWS Only)
+### Cloud Discovery (GCP Organization Only)
+Enable read access to IAM bindings, roles, and the resource tree across a GCP organization:
+```hcl
+cds = { enable = true }
+```
+
+### Secrets Hub (AWS and GCP Organization)
 Enable centralized secrets management between Idira Identity and AWS Secrets Manager:
 ```hcl
 secrets_hub = {
   enable                  = true
   secrets_manager_regions = ["us-east-1", "us-west-2"]
 }
+```
+
+For the GCP organization module, Secrets Hub syncs secrets to GCP Secret Manager in every project under the organization and takes no extra parameters:
+```hcl
+secrets_hub = { enable = true }
 ```
 
 ---
@@ -615,7 +825,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.15"
+      version = ">= 0.16"
     }
     aws = {
       source  = "hashicorp/aws"
@@ -696,6 +906,37 @@ output "secrets_hub_role_arn" {
 - Verify with `az account show`
 - Check that you have the correct subscription selected
 
+### GCP Authentication Issues
+
+**Problem:** `google: could not find default credentials`
+
+**Solution:**
+- Ensure you've run `gcloud auth application-default login`
+- Set the quota project: `gcloud auth application-default set-quota-project YOUR_PROJECT_ID`
+- Verify with `gcloud auth application-default print-access-token`
+
+**Problem:** `Error: Error creating service account` or `Error: googleapi: Error 403: ...`
+
+**Solution:**
+- Ensure the GCP principal has the required permissions in the target project (`roles/iam.serviceAccountAdmin`, `roles/iam.workloadIdentityPoolAdmin`, `roles/iam.roleAdmin`, `roles/serviceusage.serviceUsageAdmin`)
+- For the organization and Commons modules, also verify org-level permissions (`roles/iam.organizationRoleAdmin`, and `resourcemanager.organizations.setIamPolicy` through `roles/resourcemanager.organizationAdmin` or `roles/iam.securityAdmin`)
+
+**Problem:** `Service Usage API has not been used in project`
+
+**Solution:**
+- The modules enable the APIs they need, but cannot enable the Service Usage API itself. Enable it once in the hub project: `gcloud services enable serviceusage.googleapis.com --project <hub-project-id>`
+
+**Problem:** `Error 409: Requested entity already exists` or `Role already exists`
+
+**Solution:**
+- GCP keeps deleted custom roles (up to 37 days) and WIF pools (30 days), so their IDs can't be reused right away. Check the role with `gcloud iam roles describe <role_id> --organization=<organization_id>`, then import it into the state, or force a new random suffix by replacing the service's `random_id` resource with `terraform apply -replace=...`. Replacing the suffix recreates all resources of that service under new names
+
+**Problem:** `Failed to retrieve the parent organization ID` (project module)
+
+**Solution:**
+- Verify the GCP principal has `resourcemanager.projects.get`
+- Ensure the machine running Terraform can reach `cloudresourcemanager.googleapis.com` over HTTPS
+
 ### Module Not Found
 
 **Problem:** `Error: Module not installed`
@@ -752,10 +993,16 @@ For detailed information about each module's architecture, see the module's docu
 - [Azure Subscription Module](https://registry.terraform.io/modules/cyberark/cce-subscription/azure/latest)
 - [Azure Commons Module](https://registry.terraform.io/modules/cyberark/cce-commons/azure/latest)
 
+### CCE Modules - GCP
+- [GCP Project Module](https://registry.terraform.io/modules/cyberark/cce-project/gcp/latest)
+- [GCP Organization Module](https://registry.terraform.io/modules/cyberark/cce-organization/gcp/latest)
+- [GCP Commons Module](https://registry.terraform.io/modules/cyberark/cce-commons/gcp/latest)
+
 ### Cloud Provider Documentation
 - [AWS Provider Documentation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
 - [Azure Provider Documentation](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs)
 - [Azure AD Provider Documentation](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs)
+- [Google Provider Documentation](https://registry.terraform.io/providers/hashicorp/google/latest/docs)
 
 ### Secrets Hub Resources
 - [AWS Secrets Manager Documentation](https://docs.aws.amazon.com/secretsmanager/)

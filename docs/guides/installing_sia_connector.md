@@ -29,7 +29,7 @@ terraform {
     }
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.15"
+      version = ">= 0.16"
     }
   }
 }

@@ -14,8 +14,7 @@ The SIA RDP File Signing resource.
 
 ```terraform
 resource "idsec_sia_settings_rdp_file_signing" "example" {
-  enabled       = true
-  pfx_secret_id = "my-pfx-secret-id"
+  enabled = true
 }
 ```
 
@@ -24,5 +23,21 @@ resource "idsec_sia_settings_rdp_file_signing" "example" {
 
 ### Optional
 
+- `certificate_metadata` (Attributes) Read-only. Details of the uploaded PFX certificate. They are set by the service, and a value sent in a request is ignored. (see [below for nested schema](#nestedatt--certificate_metadata))
 - `enabled` (Boolean) Choose to enable or disable RDP file signing feature.
-- `pfx_secret_id` (String) Secret ID of the uploaded PFX certificate stored in ADB secrets service.
+
+### Read-Only
+
+- `pfx_secret_id` (String) Read-only. Secret ID of the uploaded PFX certificate stored in ADB secrets service. It is set by the service, and a value sent in a request is ignored.
+
+<a id="nestedatt--certificate_metadata"></a>
+### Nested Schema for `certificate_metadata`
+
+Optional:
+
+- `name` (String) The display name of the certificate.
+- `thumbprint` (String) The thumbprint (SHA-1 fingerprint) of the certificate.
+- `uploaded_by` (String) The user who uploaded the certificate.
+- `valid_from` (String) The start of the certificate validity period.
+- `valid_to` (String) The end of the certificate validity period.
+

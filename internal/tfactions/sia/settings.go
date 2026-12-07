@@ -26,6 +26,8 @@ func init() {
 							Body:           "The `k_8_s_mfa_caching` attribute (previously mangled by Terraform's attribute-name conversion, which silently dropped any value assigned to it) has been renamed to `k8s_mfa_caching`. Update your Terraform configuration to use the new name.",
 						},
 					},
+					// rdp_file_signing.pfx_secret_id is set by the service and ignored when sent, so it is read-only here.
+					ComputedAttributes: []string{"rdp_file_signing.pfx_secret_id"},
 				},
 				SupportedOperations: []tfactions.IdsecServiceActionOperation{tfactions.CreateOperation, tfactions.ReadOperation, tfactions.UpdateOperation, tfactions.StateOperation},
 				ActionsMappings:     map[tfactions.IdsecServiceActionOperation]string{tfactions.CreateOperation: "set-settings", tfactions.ReadOperation: "list-settings", tfactions.UpdateOperation: "set-settings"},
@@ -234,6 +236,8 @@ func init() {
 						ActionName: "sia-settings-rdp-file-signing", ActionDescription: "The SIA RDP File Signing resource.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
 					},
 					StateSchema: &settingsmodels.IdsecSIASettingsRdpFileSigning{},
+					// pfx_secret_id is set by the service when the PFX secret data is stored, and a value sent in a request is ignored.
+					ComputedAttributes: []string{"pfx_secret_id"},
 				},
 				SupportedOperations: []tfactions.IdsecServiceActionOperation{tfactions.CreateOperation, tfactions.ReadOperation, tfactions.UpdateOperation, tfactions.StateOperation},
 				ActionsMappings:     map[tfactions.IdsecServiceActionOperation]string{tfactions.CreateOperation: "set-rdp-file-signing", tfactions.ReadOperation: "rdp-file-signing", tfactions.UpdateOperation: "set-rdp-file-signing"},

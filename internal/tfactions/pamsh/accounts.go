@@ -35,6 +35,11 @@ func init() {
 						"secret_type",
 					},
 					StateSchema: &accountsmodels.IdsecPamshAccount{},
+					PageNotes: []tfactions.DocNote{{
+						Severity:       tfactions.DocNoteWarning,
+						BreakingChange: true,
+						Body:           "The `user_name` attribute has been removed. It was never sent to PVWA, so any value set on it was silently discarded; use `username` and remove `user_name` from your configuration.",
+					}},
 					AttributeNotes: map[string][]tfactions.DocNote{
 						"secret": {{
 							Severity: tfactions.DocNoteWarning,

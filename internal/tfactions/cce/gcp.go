@@ -9,8 +9,6 @@ import (
 	tfactions "github.com/cyberark/terraform-provider-idsec/internal/actions"
 )
 
-func boolPtr(b bool) *bool { return &b }
-
 func init() {
 	_ = tfactions.Register(tfactions.TerraformServiceConfig{
 		ServiceName: "cce-gcp",
@@ -18,10 +16,7 @@ func init() {
 			{
 				IdsecServiceBaseTerraformActionDefinition: tfactions.IdsecServiceBaseTerraformActionDefinition{
 					IdsecServiceBaseActionDefinition: tfactions.IdsecServiceBaseActionDefinition{
-						// TODO: GCP TF is still in development. Enabled flag is set to false to prevent
-						// this resource from being published in new releases until the feature is complete.
-						// Remove boolPtr(false) once the feature is ready.
-						ActionName: "cce-gcp-project", Enabled: boolPtr(false), ActionDescription: "CCE GCP project resource, manages GCP project manual onboarding.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
+						ActionName: "cce-gcp-project", ActionDescription: "CCE GCP project resource, manages GCP project manual onboarding.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
 					},
 					ExtraRequiredAttributes: []string{},
 					ComputedAttributes: []string{
@@ -51,10 +46,7 @@ func init() {
 			{
 				IdsecServiceBaseTerraformActionDefinition: tfactions.IdsecServiceBaseTerraformActionDefinition{
 					IdsecServiceBaseActionDefinition: tfactions.IdsecServiceBaseActionDefinition{
-						// TODO: GCP TF is still in development. Enabled flag is set to false to prevent
-						// this resource from being published in new releases until the feature is complete.
-						// Remove boolPtr(false) once the feature is ready.
-						ActionName: "cce-gcp-organization", Enabled: boolPtr(false),
+						ActionName:        "cce-gcp-organization",
 						ActionDescription: "CCE GCP organization resource, manages GCP organization manual onboarding.",
 						ActionVersion:     1,
 						Schemas:           actions.ActionToSchemaMap,
@@ -92,10 +84,7 @@ func init() {
 			{
 				IdsecServiceBaseTerraformActionDefinition: tfactions.IdsecServiceBaseTerraformActionDefinition{
 					IdsecServiceBaseActionDefinition: tfactions.IdsecServiceBaseActionDefinition{
-						// TODO: GCP TF is still in development. Enabled flag is set to false to prevent
-						// this data source from being published in new releases until the feature is complete.
-						// Remove boolPtr(false) once the feature is ready.
-						ActionName: "cce-gcp-workspaces", Enabled: boolPtr(false), ActionDescription: "CCE GCP workspaces data source, retrieves GCP workspaces with optional filtering.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
+						ActionName: "cce-gcp-workspaces", ActionDescription: "CCE GCP workspaces data source, retrieves GCP workspaces with optional filtering.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
 					},
 					ExtraRequiredAttributes: []string{},
 					StateSchema:             &gcpmodels.TfIdsecCCEGCPWorkspaces{},
@@ -105,10 +94,7 @@ func init() {
 			{
 				IdsecServiceBaseTerraformActionDefinition: tfactions.IdsecServiceBaseTerraformActionDefinition{
 					IdsecServiceBaseActionDefinition: tfactions.IdsecServiceBaseActionDefinition{
-						// TODO: GCP TF is still in development. Enabled flag is set to false to prevent
-						// this data source from being published in new releases until the feature is complete.
-						// Remove boolPtr(false) once the feature is ready.
-						ActionName: "cce-gcp-identity-params", Enabled: boolPtr(false), ActionDescription: "CCE GCP Identity Params data source, retrieves GCP workload identity federation parameters for active services.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
+						ActionName: "cce-gcp-identity-params", ActionDescription: "CCE GCP Identity Params data source, retrieves GCP workload identity federation parameters for active services.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
 					},
 					ExtraRequiredAttributes: []string{},
 					StateSchema:             &gcpmodels.TfIdsecCCEGCPIdentityParams{},
@@ -118,10 +104,7 @@ func init() {
 			{
 				IdsecServiceBaseTerraformActionDefinition: tfactions.IdsecServiceBaseTerraformActionDefinition{
 					IdsecServiceBaseActionDefinition: tfactions.IdsecServiceBaseActionDefinition{
-						// TODO: GCP TF is still in development. Enabled flag is set to false to prevent
-						// this data source from being published in new releases until the feature is complete.
-						// Remove boolPtr(false) once the feature is ready.
-						ActionName: "cce-gcp-project", Enabled: boolPtr(false), ActionDescription: "CCE GCP Project data source, reads project details based on the CCE project onboarding ID.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
+						ActionName: "cce-gcp-project", ActionDescription: "CCE GCP Project data source, reads project details based on the CCE project onboarding ID.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
 					},
 					ExtraRequiredAttributes: []string{"id"},
 					StateSchema:             &gcpmodels.TfIdsecCCEGCPProject{},
@@ -131,10 +114,7 @@ func init() {
 			{
 				IdsecServiceBaseTerraformActionDefinition: tfactions.IdsecServiceBaseTerraformActionDefinition{
 					IdsecServiceBaseActionDefinition: tfactions.IdsecServiceBaseActionDefinition{
-						// TODO: GCP TF is still in development. Enabled flag is set to false to prevent
-						// this data source from being published in new releases until the feature is complete.
-						// Remove boolPtr(false) once the feature is ready.
-						ActionName: "cce-gcp-organization", Enabled: boolPtr(false), ActionDescription: "CCE GCP organization data source, reads organization details based on the CCE organization onboarding ID.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
+						ActionName: "cce-gcp-organization", ActionDescription: "CCE GCP organization data source, reads organization details based on the CCE organization onboarding ID.", ActionVersion: 1, Schemas: actions.ActionToSchemaMap,
 					},
 					ExtraRequiredAttributes: []string{"id"},
 					StateSchema:             &gcpmodels.TfIdsecCCEGCPOrganization{},
