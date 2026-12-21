@@ -40,7 +40,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -104,7 +104,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -178,7 +178,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }

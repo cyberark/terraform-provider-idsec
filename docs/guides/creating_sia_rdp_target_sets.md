@@ -48,7 +48,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -153,7 +153,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -260,7 +260,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -548,7 +548,7 @@ resource "idsec_sia_workspaces_target_set" "servers" {
 
 For more details on the resources used in this workflow:
 
-- **Resource**: [idsec_sia_workspaces_target_set](../resources/sia/sia_workspaces_target_set.md)
-- **Resource**: [idsec_sia_secrets_vm](../resources/sia/sia_secrets_vm.md)
-- **Data Source**: [idsec_sia_workspaces_target_set](../data-sources/sia/sia_workspaces_target_set.md)
+- **Resource**: [idsec_sia_workspaces_target_set](https://registry.terraform.io/providers/cyberark/idsec/latest/docs/resources/sia_workspaces_target_set)
+- **Resource**: [idsec_sia_secrets_vm](https://registry.terraform.io/providers/cyberark/idsec/latest/docs/resources/sia_secrets_vm)
+- **Data Source**: [idsec_sia_workspaces_target_set](https://registry.terraform.io/providers/cyberark/idsec/latest/docs/data-sources/sia_workspaces_target_set)
 

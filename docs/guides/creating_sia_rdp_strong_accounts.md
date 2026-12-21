@@ -113,7 +113,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -181,7 +181,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -255,7 +255,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -327,7 +327,7 @@ terraform {
   required_providers {
     idsec = {
       source  = "cyberark/idsec"
-      version = ">= 0.16"
+      version = ">= 0.17"
     }
   }
 }
@@ -502,6 +502,6 @@ resource "idsec_sia_secrets_vm" "admin_account" {
 
 For more details on the resources used in this workflow:
 
-- **Resource**: [idsec_sia_secrets_vm](../resources/sia/sia_secrets_vm.md)
-- **Data Source**: [idsec_sia_secrets_vm](../data-sources/sia/sia_secrets_vm.md)
+- **Resource**: [idsec_sia_secrets_vm](https://registry.terraform.io/providers/cyberark/idsec/latest/docs/resources/sia_secrets_vm)
+- **Data Source**: [idsec_sia_secrets_vm](https://registry.terraform.io/providers/cyberark/idsec/latest/docs/data-sources/sia_secrets_vm)
 
